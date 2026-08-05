@@ -97,12 +97,33 @@
 
   function projectCard(p) {
     var meta = STATUS_META[p.status] || STATUS_META.planned;
+    var cover =
+      '<div class="project-cover hidden"><img src="./assets/projects/' +
+      p.slug +
+      '.png" alt="' +
+      p.name +
+      ' 截图" loading="lazy" onload="this.parentNode.classList.remove(\'hidden\')"></div>';
+    var links = "";
+    if (p.demo && /^https?:/i.test(p.demo)) {
+      links +=
+        '<a class="btn btn-sm btn-primary" href="' +
+        p.demo +
+        '" target="_blank" rel="noopener">在线演示 <span aria-hidden="true">→</span></a>';
+    }
+    if (p.repo && /^https?:/i.test(p.repo)) {
+      links +=
+        '<a class="btn btn-sm btn-ghost" href="' + p.repo + '" target="_blank" rel="noopener">源代码</a>';
+    }
+    if (!links) {
+      links = '<span class="project-note mono">源码暂未公开</span>';
+    }
     return (
       '<article class="project-card reveal" data-status="' +
       p.status +
       '" id="' +
       p.slug +
       '">' +
+      cover +
       '<div class="project-plate mono"><span><b>' +
       p.path +
       '</b><span class="slash">/</span></span>' +
@@ -134,12 +155,7 @@
         .join("") +
       "</ul>" +
       '<div class="project-links">' +
-      '<a class="btn btn-sm btn-primary" href="' +
-      p.demo +
-      '">在线演示 <span aria-hidden="true">→</span></a>' +
-      '<a class="btn btn-sm btn-ghost" href="' +
-      p.repo +
-      '">源代码</a>' +
+      links +
       "</div>" +
       "</article>"
     );
@@ -301,6 +317,20 @@
     var nav = document.getElementById("postNav");
     if (!nav) return true;
     return nav.querySelectorAll(".post-nav-link").length === 0;
+  }
+
+  /* ---------- 个人头像自动加载 ----------
+     把照片放到 assets/avatar.jpg 就会自动显示，没有照片时保留占位框 */
+  var avatarSlot = document.getElementById("avatarSlot");
+  if (avatarSlot) {
+    var avatarImg = new Image();
+    avatarImg.onload = function () {
+      avatarSlot.classList.add("has-avatar");
+      avatarSlot.innerHTML = "";
+      avatarImg.alt = "个人头像";
+      avatarSlot.appendChild(avatarImg);
+    };
+    avatarImg.src = "./assets/avatar.jpg";
   }
 
   /* ---------- 入场动画 ---------- */

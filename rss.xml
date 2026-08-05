@@ -6,7 +6,7 @@
     <description>记录项目进度、踩坑与技术笔记。</description>
     <atom:link href="https://shaunchuan.github.io/blog/rss.xml" rel="self" type="application/rss+xml"/>
     <language>zh-cn</language>
-    <lastBuildDate>Wed, 05 Aug 2026 11:19:15 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 05 Aug 2026 11:33:16 GMT</lastBuildDate>
   <item>
     <title>PawSense 毕业设计复盘：从 YOLO 到 LLM 的三级决策管线</title>
     <link>https://shaunchuan.github.io/blog/post.html?id=pawsense-review</link>

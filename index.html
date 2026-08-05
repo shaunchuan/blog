@@ -56,10 +56,9 @@
             <span class="now-value">应届生求职中</span>
           </div>
           <div class="now-row">
-            <span class="now-label mono">开发中</span>
-            <a class="now-value" href="./projects.html#shortlink">短链接服务 <span class="mono">v0.0.1</span></a>
+            <span class="now-label mono">最近在做</span>
+            <a class="now-value" href="./projects.html#shortlink">ShortLink <span class="mono">v1.0.0</span></a>
           </div>
-          <div class="bar" style="--pct: 15%"><span class="bar-fill"></span></div>
           <div class="now-row">
             <span class="now-label mono">最近发布</span>
             <span class="now-value">PawSense 毕业设计复盘</span>
@@ -68,6 +67,7 @@
             <span class="now-label mono">最新日志</span>
             <a class="now-value" href="./post.html?id=pawsense-review">LOG #04 <span aria-hidden="true">→</span></a>
           </div>
+          <p class="now-card-foot"><a class="text-link" href="./projects.html">全部项目 <span aria-hidden="true">→</span></a></p>
         </aside>
       </div>
     </section>
@@ -134,37 +134,14 @@
         </div>
 
         <div class="project-grid">
-          <article class="project-card reveal" id="pawsense">
-            <div class="project-plate mono">
-              <span><b>pawsense</b><span class="slash">/</span></span>
-              <span class="chip chip-ok"><span class="dot dot-ok"></span>已上线</span>
-            </div>
-            <h3 class="project-name">PawSense</h3>
-            <p class="project-desc">宠物行为分析推理服务：YOLOv11 视觉检测 + GLM-4V 物种校验 + DeepSeek 健康建议，三级 AI 决策管线。</p>
-            <div class="project-progress mono">
-              <span>v1.0.0</span>
-              <span class="bar" style="--pct: 100%"><span class="bar-fill"></span></span>
-              <span>100%</span>
-            </div>
-            <ul class="tag-list">
-              <li class="tag">Python</li>
-              <li class="tag">FastAPI</li>
-              <li class="tag">YOLOv11</li>
-              <li class="tag">Spring Boot</li>
-            </ul>
-            <div class="project-links">
-              <a class="btn btn-sm btn-primary" href="#">在线演示 <span aria-hidden="true">→</span></a>
-              <a class="btn btn-sm btn-ghost" href="#">源代码</a>
-            </div>
-          </article>
-
           <article class="project-card reveal" id="msgpush">
+            <div class="project-cover hidden"><img src="./assets/projects/msgpush.png" alt="MsgPush 截图" loading="lazy" onload="this.parentNode.classList.remove('hidden')"></div>
             <div class="project-plate mono">
               <span><b>msgpush</b><span class="slash">/</span></span>
               <span class="chip chip-ok"><span class="dot dot-ok"></span>维护中</span>
             </div>
             <h3 class="project-name">MsgPush</h3>
-            <p class="project-desc">实时消息推送平台：WebSocket 点对点 / 广播 / 多端同步，离线消息存储，可达率 99.9%。</p>
+            <p class="project-desc">实时消息推送平台：WebSocket 点对点 / 广播 / 多端同步，离线消息存储 + ACK 确认，消息可达率 99.9%。</p>
             <div class="project-progress mono">
               <span>v1.2.0</span>
               <span class="bar" style="--pct: 100%"><span class="bar-fill"></span></span>
@@ -177,8 +154,31 @@
               <li class="tag">Redis</li>
             </ul>
             <div class="project-links">
-              <a class="btn btn-sm btn-primary" href="#">在线演示 <span aria-hidden="true">→</span></a>
-              <a class="btn btn-sm btn-ghost" href="https://github.com/shaunchuan/msg-push">源代码</a>
+              <a class="btn btn-sm btn-ghost" href="https://github.com/shaunchuan/msg-push" target="_blank" rel="noopener">源代码</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" id="shortlink">
+            <div class="project-cover hidden"><img src="./assets/projects/shortlink.png" alt="ShortLink 截图" loading="lazy" onload="this.parentNode.classList.remove('hidden')"></div>
+            <div class="project-plate mono">
+              <span><b>short-link</b><span class="slash">/</span></span>
+              <span class="chip chip-ok"><span class="dot dot-ok"></span>维护中</span>
+            </div>
+            <h3 class="project-name">ShortLink</h3>
+            <p class="project-desc">高并发短链接服务：Snowflake 分布式 ID + Bloom Filter 防缓存穿透 + Redis 三级缓存 + Nginx 一致性哈希。</p>
+            <div class="project-progress mono">
+              <span>v1.0.0</span>
+              <span class="bar" style="--pct: 100%"><span class="bar-fill"></span></span>
+              <span>100%</span>
+            </div>
+            <ul class="tag-list">
+              <li class="tag">Java</li>
+              <li class="tag">Spring Boot</li>
+              <li class="tag">Redis</li>
+              <li class="tag">MySQL</li>
+            </ul>
+            <div class="project-links">
+              <a class="btn btn-sm btn-ghost" href="https://github.com/shaunchuan/short-link" target="_blank" rel="noopener">源代码</a>
             </div>
           </article>
         </div>
