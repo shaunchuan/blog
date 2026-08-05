@@ -6,109 +6,142 @@
     <description>记录项目进度、踩坑与技术笔记。</description>
     <atom:link href="https://shaunchuan.github.io/blog/rss.xml" rel="self" type="application/rss+xml"/>
     <language>zh-cn</language>
-    <lastBuildDate>Wed, 05 Aug 2026 12:32:29 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 05 Aug 2026 12:47:44 GMT</lastBuildDate>
   <item>
-    <title>PawSense 毕业设计复盘：从 YOLO 到 LLM 的三级决策管线</title>
+    <title>PawSense 收尾：从 YOLO 到 LLM 的那条决策管线</title>
     <link>https://shaunchuan.github.io/blog/post.html?id=pawsense-review</link>
     <guid isPermaLink="false">https://shaunchuan.github.io/blog/post.html?id=pawsense-review</guid>
     <pubDate>Tue, 30 Jun 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<p>毕业设计终于收尾了。PawSense 是一个宠物行为分析推理服务，目标很简单：用户上传一张宠物照片，系统判断它是什么品种、有没有皮肤病、行为是否正常，最后给出一份健康建议。</p>
-<p>这听起来像&quot;接三个模型&quot;就能做完，但真正动手之后，工作量比预想的大得多。这篇日志记录几个关键决策。</p>
-<h2>架构：模型和业务必须解耦</h2>
-<p>最开始想用 Python 一把梭，后来意识到模型升级和业务迭代的节奏完全不同。最终拆成两层：</p>
-<ul><li><strong>Python FastAPI</strong>：只负责 YOLO 推理和大模型调用</li><li><strong>Java Spring Boot</strong>：负责业务逻辑与数据持久化</li></ul>
-<p>两层通过 HTTP 通信，模型升级不需要动业务层，直接替换推理服务就行。</p>
-<pre><code class="language-python"># 推理服务只暴露一个接口，业务层不关心模型细节
+    <description><![CDATA[<p>答辩结束两周，PawSense 的代码终于不再动了。趁细节还在脑子里，把这次毕设的经过写下来。做之前以为难点在模型，做完才明白，模型只是其中一小块，真正花时间的是模型外面那一层：服务怎么拆、输出怎么约束、不可用的时候怎么办。</p>
+<p>PawSense 做什么一句话就能说清：用户上传一张宠物照片，系统判断品种、检测皮肤病、分析行为，最后给出一份健康建议。</p>
+<h2>架构：为什么是 FastAPI 加 Spring Boot 两套</h2>
+<p>一开始想用 Python 一把梭，模型和接口都写在 FastAPI 里。两周后改主意了。原因很实际：模型要经常换着调，业务接口要稳定，两个改动的节奏完全不一样。混在一个进程里，每次调模型都要重新部署整个服务，风险太大。</p>
+<p>最后拆成两层，用 HTTP 通信：</p>
+<ul><li>FastAPI 只做推理：加载 YOLO 模型、调大模型，暴露一个 <code>/infer</code> 接口</li><li>Spring Boot 管业务：用户、宠物档案、识别记录、报告，数据落 MySQL</li></ul>
+<p>当时也考虑过 gRPC 和消息队列，最后还是选了 HTTP。理由很简单：调用链就两个节点，HTTP 足够，失败成本最低。等哪天真需要高性能再换，不提前造复杂度。</p>
+<pre><code class="language-python"># 推理服务对外只暴露一个接口，业务层不关心模型细节
 @app.post(&quot;/infer&quot;)
 async def infer(image: UploadFile):
     detections = yolo_model.predict(image)
     return {&quot;results&quot;: detections}</code></pre>
-<h2>三级决策管线：从感知到认知</h2>
-<p>单靠 YOLO 只能回答&quot;检测到什么&quot;，回答不了&quot;这意味着什么&quot;。所以设计了三级管线：</p>
-<ol><li><strong>YOLOv11 视觉检测</strong>：行为检测、皮肤病检测、猫品种分类，三个模型并行推理</li><li><strong>GLM-4V 视觉大模型校验</strong>：对检测结果做物种校验，纠正误检</li><li><strong>DeepSeek 生成健康建议</strong>：结合校验结果输出专业建议</li></ol>
-<p>每一步都在前一步的基础上做约束，避免大模型凭空发挥。</p>
-<h2>大模型不可用时怎么办</h2>
-<p>这是踩坑最深的地方。线上不可能保证大模型永远可用，所以我自研了<strong>规则引擎 + 知识库混合决策系统</strong>：</p>
-<ul><li>内置 6 种皮肤病护理知识库和 9 种行为指导知识库</li><li>设计多维健康评分算法，大模型不可用时仍能输出专业建议</li><li>保证 7×24 可用</li></ul>
+<h2>三个 YOLO 模型，最花时间的不是训练</h2>
+<p>一共三个 YOLOv11 模型：行为检测、皮肤病检测、猫品种分类。训练本身不费事，Ultralytics 开箱即用，跑一晚上出权重。真正费时间的是数据。</p>
+<p>行为数据是自己整理的：狗的 6 种行为、猫的 6 类行为，皮肤病数据是公开数据集再清洗。标框的工作量比训练大得多，而且标注质量直接影响结果。有一版皮肤病模型 mAP 一直上不去，查到最后是有两百多张图的标签和框对不上，重新标完就正常了。</p>
+<p>训练配置大概是这样的，后面换数据基本只改路径：</p>
+<pre><code class="language-yaml">train: dataset_behavior/train
+val: dataset_behavior/val
+nc: 6
+epochs: 90
+imgsz: 640
+batch: 16</code></pre>
+<p>最后行为识别的验证集准确率在 85% 上下，皮肤病检测的 mAP 0.8 出头。这个数字不算惊艳，但对这个场景够用了。</p>
+<h2>三级管线，第一版就把物种认错了</h2>
+<p>管线的设计是：YOLO 检测 → 智谱 GLM-4V 做物种校验 → DeepSeek 生成健康建议。</p>
+<p>第一版把 GLM-4V 当&quot;最终裁判&quot;，直接把检测结果和图片一起丢给它，让它判断物种。结果翻车很典型：皮肤病检测框标在狗身上，视觉大模型看到框里的区域，经常把狗说成猫。</p>
+<p>修法不是换模型，是改职责。先让一个独立的分类模型定物种，再让 GLM-4V 只做复核，prompt 里明确告诉它：前面已有检测结果，请确认有没有明显矛盾，不要重新推断。改成这样之后误判率明显下降。</p>
+<p>这个教训我记了很久：大模型参与判断的时候，要给它的输入里带上&quot;已知结论&quot;，而不是让它从零开始猜。</p>
+<h2>规则引擎兜底：大模型挂了，系统不能跟着挂</h2>
+<p>线上不可能保证大模型永远可用，所以做了规则引擎加知识库的降级方案。内置 6 种皮肤病护理知识库和 9 种行为指导知识库，设计了一个多维健康评分算法。大模型可用时它做复核，不可用时直接接管输出。</p>
+<pre><code class="language-">置信度不足      → 规则引擎直接出保守建议
+GLM-4V 超时    → 跳过校验，用分类模型结果
+DeepSeek 失败  → 规则引擎按评分模板出建议</code></pre>
+<p>输出的结构是固定的，方便前端和业务层统一处理：</p>
 <pre><code class="language-json">{
   &quot;source&quot;: &quot;rule_engine&quot;,
   &quot;score&quot;: 72,
   &quot;advice&quot;: &quot;建议观察 3 天，若症状加重请就医&quot;,
   &quot;fallback_reason&quot;: &quot;llm_unavailable&quot;
 }</code></pre>
-<h2>容错：不崩溃，也不误判</h2>
-<p>最后加了一层容错机制，每个都对应一次真实的翻车：</p>
-<ul><li>置信度阈值过滤：低于 0.55 的检测结果直接丢弃</li><li>多模型交叉验证：两个模型结论矛盾时进入复核</li><li>非猫狗内容自动拦截：传一张风景照过来，直接拒绝而不是硬分析</li><li>LLM 调用失败 Fallback 降级：自动切到规则引擎</li></ul>
-<blockquote><p>工程化的 AI 应用，可靠性不是上线后补的，是设计时就要进的。</p></blockquote>
-<p>这次毕业设计让我完整走了一遍&quot;模型部署 → 服务编排 → 容错落地&quot;的链路。后续会把部分模块整理成可复用的代码，继续更新在这个博客里。</p>]]></description>
+<h2>容错：每一层都对应一次真实翻车</h2>
+<ul><li>置信度低于 0.55 的检测结果直接丢弃。翻车现场：置信度 0.3 的&quot;皮肤病&quot;框，规则引擎照着给了用药建议。</li><li>多模型交叉验证：两个模型结论矛盾时进入复核而不是直接采信。</li><li>非猫狗内容拦截：传一张风景照过来，系统要拒绝而不是硬分析。这个需求是同学拿表情包测试出来的。</li><li>LLM 调用失败自动降级，上面的规则引擎兜底。</li></ul>
+<p>答辩时被问最多的一个问题是：用户传的不是自己宠物的网图怎么办。答案就是非猫狗拦截加免责声明，识别结果只作参考。</p>
+<h2>收尾</h2>
+<p>代码基本冻结了。下一步计划是把模型推理这一层抽成可复用的包，顺便升级到 YOLO 新版本试试。这次毕设最大的感受是：把&quot;能跑&quot;变成&quot;能用&quot;，花的时间比写代码长得多。</p>]]></description>
     <category>毕业设计</category>
   </item>
   <item>
-    <title>MsgPush：把实时消息可达率做到 99.9%</title>
+    <title>MsgPush 的 99.9% 是怎么来的：断线、离线、重复投递三个坑</title>
     <link>https://shaunchuan.github.io/blog/post.html?id=msgpush-reliability</link>
     <guid isPermaLink="false">https://shaunchuan.github.io/blog/post.html?id=msgpush-reliability</guid>
     <pubDate>Fri, 15 May 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<p>MsgPush 是一个实时消息推送平台，支持点对点、广播和多端同步。做完之后回头看，实时推送里最容易翻车的其实是三个看起来&quot;不太难&quot;的地方。</p>
-<h2>1. 连接断了，消息不能丢</h2>
-<p>WebSocket 最大的问题不是建立连接，而是连接随时会断。电梯里、地铁里、App 切后台，断线是常态。</p>
-<p>我的方案是<strong>离线消息存储</strong>：</p>
-<ol><li>消息先投递到 RabbitMQ 队列，异步分发</li><li>在线用户实时推送</li><li>离线用户的消息持久化到 MySQL，上线后拉取</li></ol>
-<pre><code class="language-java">// 发送时先入库，再推送；推送失败不阻塞主流程
+    <description><![CDATA[<p>MsgPush 的代码在 5 月开源了，地址是 <a href="https://github.com/shaunchuan/msg-push">shaunchuan/msg-push</a>。写这篇是想把当时踩过的坑讲清楚，因为 README 里那个 99.9% 的可达率，不是压测压出来的，是被一个个 bug 逼出来的。</p>
+<p>项目本身不复杂：Spring Boot 做服务端，WebSocket(STOMP) 做通道，RabbitMQ 做消息队列，Redis 管在线状态，MySQL 存离线消息。支持点对点、广播、多端同步。</p>
+<h2>坑一：WebSocket 连接说断就断</h2>
+<p>实时推送系统的第一个真相是：连接一定会断。用户进电梯、切后台、换个网络，连接就没了。所以第一版只做&quot;推送&quot;是远远不够的，必须处理断线。</p>
+<p>方案是心跳加自动重连：</p>
+<ul><li>客户端每 30 秒发一次心跳</li><li>服务端连续两次收不到心跳，判定离线</li><li>客户端发现连接关闭，立刻重连，退避间隔从 1 秒涨到 30 秒封顶</li></ul>
+<p>断线 5 秒内恢复这个目标，是按&quot;地铁通勤&quot;场景估的：电梯门关上的瞬间断线，出电梯门能收到消息，大概就是这个时长。真跑起来之后发现重连不难，难的是重连之后的数据补偿，也就是下一个坑。</p>
+<pre><code class="language-java">// 心跳检测：超过阈值没收到 PONG 就踢下线
+if (now - lastPong &gt; HEARTBEAT_TIMEOUT_MS) {
+    session.close();
+    onlineService.markOffline(userId);
+}</code></pre>
+<h2>坑二：离线消息怎么补</h2>
+<p>消息先投进 RabbitMQ，在线用户实时推送；离线用户的消息持久化到 MySQL，上线后拉取。这套流程写起来不难，但第一次实现有个低级错误：拉取和推送放在同一个线程里，高并发下消息顺序乱了，后发的消息先到。</p>
+<p>修法是按会话串行：同一个用户的消息，拉取和推送走同一个队列，保证顺序。</p>
+<pre><code class="language-java">// 发送时先入库，再投递；投递失败不阻塞主流程
 messageService.save(message);
 pushService.trySend(userId, message);</code></pre>
-<h2>2. 心跳和重连要快</h2>
-<p>断线 5 秒内恢复，这是给自己定的硬指标。实现上就是心跳检测 + 自动重连：</p>
-<ul><li>客户端每 30 秒发送心跳</li><li>服务端连续两次收不到心跳就判定离线</li><li>客户端检测到连接关闭后立即重连，指数退避上限 5 秒</li></ul>
-<p>这套机制跑下来，消息可达率稳定在 99.9%。</p>
-<h2>3. 已读未读要用状态机管</h2>
-<p>消息&quot;发出去&quot;和&quot;被看到&quot;是两回事。我用一个简单的状态机管理消息状态：</p>
-<pre><code class="language-text">SENT → DELIVERED → READ
-  ↘         ↘
-  FAILED    UNREAD</code></pre>
-<p>配合 ACK 确认机制，保证消息不丢失也不重复。</p>
-<h2>技术栈小结</h2>
-<ul><li>Spring Boot + WebSocket(STOMP) + SockJS</li><li>RabbitMQ 做消息队列，Redis 做在线状态与缓存</li><li>MySQL 做离线消息持久化</li></ul>
-<p>项目代码开源在 GitHub：<a href="https://github.com/shaunchuan/msg-push">shaunchuan/msg-push</a>。</p>
-<blockquote><p>实时系统的每一个 9，都是用&quot;这条消息丢了会怎样&quot;的问题问出来的。</p></blockquote>]]></description>
+<p>还有一个细节：消息&quot;入库&quot;和&quot;投递&quot;不能在一个事务里。一开始放在一起，RabbitMQ 慢的时候整个接口被拖住，后来拆开，入库成功就算发送成功，投递交给异步。</p>
+<h2>坑三：不丢失和不重复，是两件相反的事</h2>
+<p>消息状态机就三个状态：SENT、DELIVERED、READ。</p>
+<pre><code class="language-text">SENT → DELIVERED → READ</code></pre>
+<p>不丢失靠 ACK：客户端收到消息回 ACK，服务端没收到就超时重推。不重复靠消息 ID 幂等：客户端按 ID 去重。</p>
+<p>这两个机制单独看都没问题，合在一起就出过事故。有次 RabbitMQ 的消费者忘了手动调 <code>basicAck</code>，消息一直没确认，队列越堆越长，重推又把消息发了一遍。当时是半夜收到告警，爬起来看队列深度，才发现问题。后来给队列加了一个监控，深度超过阈值就报警。</p>
+<h2>压测：瓶颈在数据库连接池</h2>
+<p>用 JMeter 模拟 2000 个 WebSocket 连接压了一轮，P90 和 P99 都还行，但并发一上来，数据库连接池先被打满。定位的方式很简单：看 MySQL 的 <code>processlist</code>，全是 <code>sleep</code> 状态的连接。</p>
+<p>修法是把连接池上限调大、加上合理的等待时间，然后把消息写入改成批量。压测结果从&quot;勉强能扛&quot;变成&quot;稳定在 99.9% 可达率&quot;，这个数字后来写进了 README。</p>
+<h2>现在回头看</h2>
+<p>这个项目的代码不算多，但每个坑都对应一段真实调试经历。它教会我的不是某个框架怎么用，而是实时系统里&quot;消息到底算不算送达&quot;这种问题，永远要在设计阶段就想清楚。项目后续会继续维护，多端已读同步是下一个想做的点。</p>]]></description>
     <category>消息推送</category>
   </item>
   <item>
-    <title>渗透测试实习笔记：从信息收集到 getshell</title>
+    <title>渗透测试实习的一个月：从会用工具到看懂攻击链</title>
     <link>https://shaunchuan.github.io/blog/post.html?id=pentest-internship</link>
     <guid isPermaLink="false">https://shaunchuan.github.io/blog/post.html?id=pentest-internship</guid>
     <pubDate>Tue, 10 Feb 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<p>去年冬天在山西维信致远科技实习了一个月，方向是渗透测试。这篇日志整理一下当时的完整流程和几个印象深刻的点。</p>
-<h2>完整流程</h2>
-<p>信息收集 → 漏洞扫描 → 漏洞利用 → 权限维持 → 痕迹清理，每一步都有对应的工具：</p>
-<pre><code class="language-text">信息收集   Nmap 端口扫描与服务识别
-漏洞扫描   OpenVAS / 手工探测
-漏洞利用   MSF 框架
-权限维持   后门 + 计划任务
-痕迹清理   日志篡改</code></pre>
-<h2>复现 CVE-2020-14882</h2>
-<p>印象最深的是复现 Weblogic 反序列化漏洞（CVE-2020-14882）。通过未授权访问获取服务器权限，再配合弱口令和日志写入 getshell。</p>
-<p>整个过程让我明白一件事：<strong>漏洞利用本身不难，难的是前面漫长的信息收集和后面不留痕迹的收尾。</strong></p>
-<h2>工具使用</h2>
-<ul><li><strong>BurpSuite</strong>：HTTP/HTTPS 流量分析，改包重放</li><li><strong>Nmap</strong>：端口扫描、服务识别、版本探测</li><li><strong>MSF</strong>：漏洞利用框架，拿到 shell 后做权限提升</li></ul>
-<blockquote><p>安全测试的意义不是攻破，而是知道攻破之后该补什么。</p></blockquote>
-<p>这段实习经历让我对 Web 应用的底层机制（HTTP、会话、权限模型）有了更扎实的理解，回来写后端代码的时候，安全基线意识明显不一样了。</p>]]></description>
+    <description><![CDATA[<p>2025 年底在山西维信致远科技实习了一个月，方向是渗透测试。这篇不打算写成教程，就是流水账，加上几个到现在还记得的场景。</p>
+<h2>完整流程，第一次跑通花了一周</h2>
+<p>流程本身是标准的：信息收集 → 漏洞扫描 → 漏洞利用 → 权限维持 → 痕迹清理。工具也熟：Nmap 扫端口、BurpSuite 抓包改包、Metasploit 打漏洞、Hydra 试弱口令。</p>
+<p>但&quot;知道流程&quot;和&quot;跑通流程&quot;是两回事。第一天我对着一个目标网段，Nmap 全端口扫完，看着一堆 22/80/443/7001/8080 端口发懵，不知道下一步该干什么。带我的师傅说了一句话：先想清楚这个服务是谁在跑，再想它有没有可能出问题。</p>
+<p>从那之后我养成了一个习惯：每扫出一个端口，先去做服务识别和版本探测，再决定要不要深入。</p>
+<pre><code class="language-text">Nmap 扫描策略：
+  -sn          主机发现
+  -sS -sV -O   半开扫描 + 版本探测 + 系统指纹
+  --script=vuln 漏洞预判</code></pre>
+<h2>复现 CVE-2020-14882，卡在 payload 编码上</h2>
+<p>实习期间印象最深的任务是复现 Weblogic 反序列化漏洞 CVE-2020-14882。目标是个老系统，7001 端口开着 Weblogic，版本号一查就在受影响范围内。</p>
+<p>理论上很简单：Metasploit 里加载对应模块，填 RHOST、RPORT、LHOST，跑。实际上我卡了一下午，payload 一直不反弹。最后发现是编码问题：URL 里的 payload 需要二次编码，我直接贴了原始字符串，服务器把它当普通参数处理了。</p>
+<p>把 payload 编码之后，几秒钟就拿到了 shell。那一刻的感觉不是&quot;我好厉害&quot;，而是&quot;原来网上那些漏洞复现文章省略了多少细节&quot;。</p>
+<h2>弱口令加日志写入 getshell</h2>
+<p>另一个印象深的点是弱口令。目标机器的 SSH 用 Hydra 跑字典，很快就试出来了。配合日志写入的 trick getshell，整个过程没有用到任何 0day。</p>
+<p>这让我意识到：很多所谓&quot;被攻破&quot;，不是攻击者多高明，而是系统管理员少做了一步。端口最小化、强口令、补丁管理，这三件事做好，能挡住大部分攻击。</p>
+<h2>痕迹清理比利用难</h2>
+<p>权限维持和痕迹清理是流程里最无聊但最讲究的部分。改日志要小心时间戳对不上，删文件要确认没有残留，每一步都要记录清楚。带我的师傅说，测试报告里写&quot;已清理&quot;，是要经得起复查的。</p>
+<h2>实习回来写代码的变化</h2>
+<p>这段经历最直接的影响在写代码上。之后写 Spring Boot 接口，会下意识检查三件事：接口有没有做权限校验、参数有没有被正确校验、日志里有没有打印敏感信息。</p>
+<p>安全测试和开发是同一件事的两面。知道攻击者怎么想，写出来的代码会少很多低级问题。</p>]]></description>
     <category>渗透测试</category>
   </item>
   <item>
-    <title>项目启动：MsgPush 从想法到第一版</title>
+    <title>项目启动：MsgPush 的第一行代码</title>
     <link>https://shaunchuan.github.io/blog/post.html?id=msgpush-start</link>
     <guid isPermaLink="false">https://shaunchuan.github.io/blog/post.html?id=msgpush-start</guid>
     <pubDate>Thu, 20 Nov 2025 00:00:00 GMT</pubDate>
-    <description><![CDATA[<p>这是博客的第一篇日志，记录 MsgPush 是怎么开始的。</p>
-<h2>想法从哪来</h2>
-<p>学完 Spring Boot 之后，一直想做一个&quot;有点实时性&quot;的项目。轮询太无聊，WebSocket 才是正经做法。于是决定做一个实时消息推送平台：支持点对点、广播、多端同步。</p>
-<h2>开始前的三个问题</h2>
-<ul><li><strong>给谁用？</strong> 先给自己用，写一个简单的聊天面板验证链路。</li><li><strong>范围多大？</strong> 第一版只做三件事：连上、发出去、收得到。</li><li><strong>技术选型？</strong> Spring Boot + WebSocket(STOMP) + RabbitMQ + Redis + MySQL，都是我熟悉或想学的。</li></ul>
-<h2>第一版踩的坑</h2>
-<p>第一个版本只有一个 WebSocket 连接和一个内存队列，跑通之后发现：</p>
-<ul><li>服务重启，在线状态全丢</li><li>断线重连后收不到离线期间的消息</li><li>广播消息把接收者列表查得稀烂</li></ul>
-<p>这些问题后来一个一个解决，演变成了现在的架构。完整记录在 <a href="./post.html?id=msgpush-reliability">LOG #03</a>。</p>
-<blockquote><p>先让链路跑通，再谈可靠性。第一版丑一点没关系，能跑就是胜利。</p></blockquote>]]></description>
+    <description><![CDATA[<p>学完 Spring Boot 之后，一直想做一个带实时性的东西。轮询太无聊，就想试试 WebSocket。最后做成了 MsgPush，一个实时消息推送平台。</p>
+<p>这是这个博客的第一篇日志，先把项目最开始的样子记下来。</p>
+<h2>为什么是消息推送</h2>
+<p>选消息推送有几个原因。一是场景清楚：点对点、广播、多端同步，需求不用猜。二是技术栈正好能串起来：WebSocket 做通道，RabbitMQ 做队列，Redis 管状态，MySQL 存数据，都是我学过但没真正用过的东西。三是做完能自测：自己写个聊天面板，发条消息看看收不收得到。</p>
+<h2>第一版，一个连接加一个内存队列</h2>
+<p>第一版特别简陋：一个 WebSocket 连接，一个 ConcurrentHashMap 当队列，一个简单的前端聊天面板。跑通之后的第一条消息是&quot;hello&quot;，从浏览器发到服务端再推回来，那一刻确实挺兴奋。</p>
+<p>但兴奋没持续多久。关了服务再启动，发现：</p>
+<ul><li>在线状态全没了，客户端重连上来，服务端不知道它是谁</li><li>断线期间的消息丢了，没人记得补</li><li>广播消息要把所有接收者查一遍，人一多查询就慢</li></ul>
+<p>这三个问题不是加功能能解决的，是架构问题：状态没有持久化，消息没有补偿机制，查询没有优化。于是决定重写第二版。</p>
+<h2>重写前的三个决定</h2>
+<p>动工之前定了三条规矩：</p>
+<ol><li>在线状态交给 Redis，重启不丢</li><li>消息先入 RabbitMQ，离线落 MySQL，上线拉取</li><li>接口返回和消息推送彻底分开，推不动不能拖垮接口</li></ol>
+<p>这三条后来都实现了，具体过程写在 LOG #03 里。</p>
+<p>第一版从写完到决定重写，大概两周。现在回头看，那两周不算浪费，至少让我知道了哪些地方是坑，重写的时候绕得很果断。</p>]]></description>
     <category>随笔</category>
   </item>
   </channel>

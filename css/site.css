@@ -669,6 +669,14 @@ h2 {
   margin: 0;
 }
 
+.project-name a {
+  color: inherit;
+}
+
+.project-name a:hover {
+  color: var(--accent-strong);
+}
+
 .project-desc {
   color: var(--ink-2);
   font-size: 0.9375rem;
@@ -716,6 +724,28 @@ h2 {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--ink-3);
+}
+
+/* ---------- 项目详情页 ---------- */
+
+.project-article {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: clamp(48px, 7vw, 80px) 0;
+}
+
+.project-article .project-cover {
+  margin: 8px 0 26px;
+}
+
+.detail-links {
+  margin-top: 34px;
+}
+
+.detail-h2 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  margin: 2.2em 0 0.8em;
 }
 
 .chip {

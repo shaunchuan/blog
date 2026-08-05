@@ -74,6 +74,7 @@
   var navMap = {
     "index.html": 0,
     "projects.html": 1,
+    "project.html": 1,
     "blog.html": 2,
     "post.html": 2,
     "about.html": 3
@@ -103,7 +104,10 @@
       '.png" alt="' +
       p.name +
       ' 截图" loading="lazy" onload="this.parentNode.classList.remove(\'hidden\')"></div>';
-    var links = "";
+    var links =
+      '<a class="btn btn-sm btn-primary" href="./project.html?id=' +
+      p.slug +
+      '">查看详情 <span aria-hidden="true">→</span></a>';
     if (p.demo && /^https?:/i.test(p.demo)) {
       links +=
         '<a class="btn btn-sm btn-primary" href="' +
@@ -114,12 +118,11 @@
       links +=
         '<a class="btn btn-sm btn-ghost" href="' + p.repo + '" target="_blank" rel="noopener">源代码</a>';
     }
-    if (!links) {
-      links = '<span class="project-note mono">源码暂未公开</span>';
-    }
     return (
       '<article class="project-card reveal" data-status="' +
       p.status +
+      '" data-href="./project.html?id=' +
+      p.slug +
       '" id="' +
       p.slug +
       '">' +
@@ -134,9 +137,11 @@
       '"></span>' +
       p.statusText +
       "</span></div>" +
-      '<h3 class="project-name">' +
+      '<h3 class="project-name"><a href="./project.html?id=' +
+      p.slug +
+      '">' +
       p.name +
-      "</h3>" +
+      "</a></h3>" +
       '<p class="project-desc">' +
       p.desc +
       "</p>" +
@@ -164,6 +169,13 @@
   if (projectGrid && window.PROJECTS) {
     projectGrid.innerHTML = window.PROJECTS.map(projectCard).join("");
 
+    projectGrid.addEventListener("click", function (e) {
+      var card = e.target.closest ? e.target.closest(".project-card") : null;
+      if (!card || !card.dataset.href) return;
+      if (e.target.closest("a, button")) return;
+      location.href = card.dataset.href;
+    });
+
     var chips = document.querySelectorAll(".filter-chip");
     chips.forEach(function (chip) {
       chip.addEventListener("click", function () {
@@ -183,44 +195,49 @@
   }
 
   /* ---------- 开发阶段时间线 ---------- */
+  function buildStagesHtml(p) {
+    if (!p || !p.stages || !p.stages.length) return "";
+    var stageMeta = {
+      done: { cls: "done", label: "已完成" },
+      doing: { cls: "doing", label: "进行中" },
+      planned: { cls: "planned", label: "规划中" }
+    };
+    var html =
+      '<div class="stage-head"><p class="eyebrow">' +
+      p.path +
+      " / stages</p><h3 class=\"stage-title\">" +
+      p.name +
+      " / 开发阶段</h3></div><ol class=\"stage-list\">";
+    html += p.stages
+      .map(function (s) {
+        var m = stageMeta[s.status] || stageMeta.planned;
+        return (
+          '<li class="stage-item ' +
+          m.cls +
+          '"><span class="stage-dot" aria-hidden="true"></span><div class="stage-body">' +
+          '<p class="stage-label">' +
+          s.label +
+          '</p><p class="stage-meta mono">' +
+          s.date +
+          " / " +
+          m.label +
+          '</p><p class="stage-desc">' +
+          s.desc +
+          "</p></div></li>"
+        );
+      })
+      .join("");
+    html += "</ol>";
+    return html;
+  }
+
   var stageWrap = document.getElementById("stageWrap");
   if (stageWrap && window.PROJECTS) {
     var stageProject = window.PROJECTS.find(function (p) {
       return p.stages && p.stages.length;
     });
     if (stageProject) {
-      var stageMeta = {
-        done: { cls: "done", label: "已完成" },
-        doing: { cls: "doing", label: "进行中" },
-        planned: { cls: "planned", label: "规划中" }
-      };
-      var stageHtml =
-        '<div class="stage-head"><p class="eyebrow">' +
-        stageProject.path +
-        " · stages</p><h3 class=\"stage-title\">" +
-        stageProject.name +
-        " · 开发阶段</h3></div><ol class=\"stage-list\">";
-      stageHtml += stageProject.stages
-        .map(function (s) {
-          var m = stageMeta[s.status] || stageMeta.planned;
-          return (
-            '<li class="stage-item ' +
-            m.cls +
-            '"><span class="stage-dot" aria-hidden="true"></span><div class="stage-body">' +
-            '<p class="stage-label">' +
-            s.label +
-            '</p><p class="stage-meta mono">' +
-            s.date +
-            " · " +
-            m.label +
-            '</p><p class="stage-desc">' +
-            s.desc +
-            "</p></div></li>"
-          );
-        })
-        .join("");
-      stageHtml += "</ol>";
-      stageWrap.innerHTML = stageHtml;
+      stageWrap.innerHTML = buildStagesHtml(stageProject);
     }
   }
 
@@ -247,7 +264,7 @@
       p.excerpt +
       "</span></span>" +
       '<span class="post-tags mono">' +
-      p.tags.join(" · ") +
+      p.tags.join(" / ") +
       '</span><span class="post-arrow" aria-hidden="true">→</span>' +
       "</a>" +
       "</li>"
@@ -320,7 +337,7 @@
 
       var eyebrow = document.getElementById("postEyebrow");
       if (eyebrow) {
-        eyebrow.textContent = "LOG #" + post.no + " · " + post.dateLabel + " · " + post.minutes + " 分钟读完";
+        eyebrow.textContent = "LOG #" + post.no + " / " + post.dateLabel + " / " + post.minutes + " 分钟读完";
       }
       var title = document.getElementById("postTitle");
       if (title) title.textContent = post.title;
@@ -359,6 +376,115 @@
     var nav = document.getElementById("postNav");
     if (!nav) return true;
     return nav.querySelectorAll(".post-nav-link").length === 0;
+  }
+
+  /* ---------- 项目详情页渲染 ---------- */
+  var projectWrap = document.getElementById("projectWrap");
+  if (projectWrap) {
+    var projectId = new URLSearchParams(location.search).get("id");
+    var allProjects = window.PROJECTS || [];
+    var proj = allProjects.find(function (p) {
+      return p.slug === projectId;
+    });
+
+    if (!proj) {
+      projectWrap.innerHTML =
+        '<article class="project-article">' +
+        '<p class="eyebrow">404</p>' +
+        "<h1>没找到这个项目</h1>" +
+        '<p class="sub" style="color: var(--ink-2)">链接可能已经失效，或者项目还没有建档。</p>' +
+        '<p><a class="btn btn-primary" href="./projects.html">返回项目 <span aria-hidden="true">→</span></a></p>' +
+        "</article>";
+      document.title = "项目不存在 · 黎忠顺";
+    } else {
+      document.title = proj.name + " · 黎忠顺";
+      document.getElementById("projectEyebrow").textContent = "~/" + proj.path;
+      document.getElementById("projectTitle").textContent = proj.name;
+
+      var pMeta = STATUS_META[proj.status] || STATUS_META.planned;
+      document.getElementById("projectMeta").innerHTML =
+        '<span class="chip ' +
+        pMeta.chip +
+        '"><span class="dot ' +
+        pMeta.dot +
+        '"></span>' +
+        proj.statusText +
+        "</span><span>" +
+        proj.version +
+        "</span><span>" +
+        proj.updated +
+        "</span>";
+
+      var detail = proj.detail || {};
+      var coverWrap = document.getElementById("projectCover");
+      var coverImg = new Image();
+      coverImg.onload = function () {
+        coverWrap.classList.remove("hidden");
+        coverImg.alt = proj.name + " 截图";
+        coverWrap.appendChild(coverImg);
+      };
+      coverImg.src = "./assets/projects/" + proj.slug + ".png";
+
+      document.getElementById("projectOverview").innerHTML = (detail.overview || [])
+        .map(function (para) {
+          return "<p>" + para + "</p>";
+        })
+        .join("");
+
+      var features = detail.features || [];
+      var featList = document.getElementById("projectFeatures");
+      var featTitle = document.getElementById("featuresTitle");
+      if (features.length) {
+        featList.innerHTML = features
+          .map(function (f) {
+            return "<li>" + f + "</li>";
+          })
+          .join("");
+      } else {
+        featList.style.display = "none";
+        featTitle.style.display = "none";
+      }
+
+      document.getElementById("projectTech").innerHTML = proj.tech
+        .map(function (t) {
+          return '<li class="tag">' + t + "</li>";
+        })
+        .join("");
+
+      document.getElementById("projectStages").innerHTML = buildStagesHtml(proj);
+
+      var detailLinks = "";
+      if (proj.demo && /^https?:/i.test(proj.demo)) {
+        detailLinks +=
+          '<a class="btn btn-primary" href="' +
+          proj.demo +
+          '" target="_blank" rel="noopener">在线演示 <span aria-hidden="true">→</span></a>';
+      }
+      if (proj.repo && /^https?:/i.test(proj.repo)) {
+        detailLinks +=
+          '<a class="btn btn-ghost" href="' + proj.repo + '" target="_blank" rel="noopener">源代码</a>';
+      }
+      if (!detailLinks) {
+        detailLinks = '<span class="project-note mono">源码暂未公开，需要的话可以在 GitHub 上联系</span>';
+      }
+      document.getElementById("projectLinks").innerHTML = detailLinks;
+
+      var related = detail.related || [];
+      var logsWrap = document.getElementById("projectLogs");
+      if (related.length && window.POSTS) {
+        var rows = related
+          .map(function (slug) {
+            var post = window.POSTS.find(function (x) {
+              return x.slug === slug;
+            });
+            return post ? postRow(post) : "";
+          })
+          .join("");
+        if (rows) {
+          logsWrap.innerHTML = '<h2 class="detail-h2">相关日志</h2><ul class="post-list">' + rows + "</ul>";
+        }
+      }
+    }
   }
 
   /* ---------- 个人头像自动加载 ----------

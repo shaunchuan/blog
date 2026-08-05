@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>项目详情 · 黎忠顺</title>
+  <meta name="description" content="项目详细介绍：背景、功能、技术栈与开发阶段。">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="黎忠顺的开发日志" href="./rss.xml">
+  <link rel="stylesheet" href="./css/site.css">
+  <script src="./data/projects.js" defer></script>
+  <script src="./data/posts.js" defer></script>
+  <script src="./js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="./">lzs</a>
+      <nav class="site-nav" id="siteNav" aria-label="主导航">
+        <a class="nav-link" href="./">首页</a>
+        <a class="nav-link" href="./projects.html">项目</a>
+        <a class="nav-link" href="./blog.html">日志</a>
+        <a class="nav-link" href="./about.html">关于</a>
+      </nav>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="切换到深色主题">暗</button>
+        <button id="navToggle" class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav">菜单</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="projectWrap">
+      <article class="project-article">
+        <a class="back-link" href="./projects.html"><span aria-hidden="true">←</span> 返回项目</a>
+        <p class="eyebrow" id="projectEyebrow"></p>
+        <h1 id="projectTitle">加载中…</h1>
+        <p class="post-meta mono" id="projectMeta"></p>
+        <div class="project-cover hidden" id="projectCover"></div>
+        <div class="article-prose">
+          <div id="projectOverview"></div>
+          <h2 id="featuresTitle">功能</h2>
+          <ul id="projectFeatures"></ul>
+          <h2 id="techTitle">技术栈</h2>
+          <ul class="tag-list" id="projectTech"></ul>
+        </div>
+        <div id="projectStages"></div>
+        <div class="project-links detail-links" id="projectLinks"></div>
+        <div id="projectLogs"></div>
+      </article>
+
+      <noscript>
+        <article class="project-article">
+          <p class="eyebrow">note</p>
+          <h1>项目详情需要启用 JavaScript</h1>
+          <p class="sub" style="color: var(--ink-2)">项目数据在 <code>data/projects.js</code> 里，可以直接打开查看。</p>
+        </article>
+      </noscript>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 黎忠顺 · 用 Java 与 Python 构建</p>
+      <div class="footer-links">
+        <a href="https://github.com/shaunchuan">GitHub</a>
+        <a href="./rss.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
