@@ -182,6 +182,48 @@
     });
   }
 
+  /* ---------- 开发阶段时间线 ---------- */
+  var stageWrap = document.getElementById("stageWrap");
+  if (stageWrap && window.PROJECTS) {
+    var stageProject = window.PROJECTS.find(function (p) {
+      return p.stages && p.stages.length;
+    });
+    if (stageProject) {
+      var stageMeta = {
+        done: { cls: "done", label: "已完成" },
+        doing: { cls: "doing", label: "进行中" },
+        planned: { cls: "planned", label: "规划中" }
+      };
+      var stageHtml =
+        '<div class="stage-head"><p class="eyebrow">' +
+        stageProject.path +
+        " · stages</p><h3 class=\"stage-title\">" +
+        stageProject.name +
+        " · 开发阶段</h3></div><ol class=\"stage-list\">";
+      stageHtml += stageProject.stages
+        .map(function (s) {
+          var m = stageMeta[s.status] || stageMeta.planned;
+          return (
+            '<li class="stage-item ' +
+            m.cls +
+            '"><span class="stage-dot" aria-hidden="true"></span><div class="stage-body">' +
+            '<p class="stage-label">' +
+            s.label +
+            '</p><p class="stage-meta mono">' +
+            s.date +
+            " · " +
+            m.label +
+            '</p><p class="stage-desc">' +
+            s.desc +
+            "</p></div></li>"
+          );
+        })
+        .join("");
+      stageHtml += "</ol>";
+      stageWrap.innerHTML = stageHtml;
+    }
+  }
+
   /* ---------- 日志列表渲染 ---------- */
   var postList = document.getElementById("postList");
 

@@ -3,6 +3,29 @@
 // 项目截图：把图片放到 assets/projects/<slug>.png（或 .jpg），卡片会自动显示。
 window.PROJECTS = [
   {
+    slug: "zhiyue",
+    path: "novel-match",
+    name: "知阅",
+    desc: "小说偏好推荐与匹配系统：LLM 偏好画像 + 多维喜欢/不喜欢分析 + 跨平台推荐，含追读与全本花费估算。四端架构：FastAPI 后端、React Web、鸿蒙与 Android 原生。",
+    status: "developing",
+    statusText: "开发中",
+    version: "v0.2.0",
+    progress: 35,
+    tech: ["Python", "FastAPI", "React", "Vite", "ArkTS", "鸿蒙", "LLM"],
+    demo: "",
+    repo: "",
+    updated: "2026.08.05",
+    lastLog: "—",
+    stages: [
+      { label: "产品与设计定稿", date: "2026.08.05", status: "done", desc: "知阅品牌与设计系统 v3（晴空）定稿，四端实施方案与决策基线确认" },
+      { label: "后端骨架与领域模型", date: "进行中", status: "doing", desc: "FastAPI + SQLite：账号体系、数据接入适配层、偏好画像引擎雏形" },
+      { label: "Web 端分析与控制台", date: "进行中", status: "doing", desc: "React + Vite：引导式偏好分析、书架、反馈历史与管理控制台" },
+      { label: "官方 API 与花费估算", date: "规划中", status: "planned", desc: "起点 / 晋江 / 番茄 / 七猫四家计价规则与官方元数据接入" },
+      { label: "鸿蒙 / Android 原生端", date: "规划中", status: "planned", desc: "悬浮窗 + 屏幕识别 + 无障碍服务，覆盖主流小说应用" },
+      { label: "书架阅读器与迁移", date: "规划中", status: "planned", desc: "内置阅读器、翻页与护眼模式、跨设备迁移包" }
+    ]
+  },
+  {
     slug: "pawsense",
     path: "pawsense",
     name: "PawSense",

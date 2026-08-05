@@ -1,7 +1,7 @@
 /* ============================================================
    轻量 Markdown 渲染器（浏览器 / Node 通用）
-   支持：标题、段落、粗体、斜体、行内代码、围栏代码块、
-        无序/有序列表、引用、分隔线、链接、图片
+  支持：标题、段落、粗体、斜体、行内代码、围栏代码块、
+        无序/有序列表、引用、分隔线、表格、链接、图片
    原始 HTML 会被转义，仅输出受控标签
    ============================================================ */
 (function (root, factory) {
@@ -46,6 +46,17 @@
     return text;
   }
 
+  function splitRow(line) {
+    return line
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map(function (c) {
+        return inline(c.trim());
+      });
+  }
+
   function render(src) {
     var lines = String(src || "").replace(/\r\n?/g, "\n").split("\n");
     var html = [];
@@ -88,6 +99,45 @@
       if (/^\s*([-*_])\1{2,}\s*$/.test(line) && line.trim().length >= 3) {
         html.push("<hr>");
         i++;
+        continue;
+      }
+
+      // 表格：| 表头 | 分隔行 | 数据行 |
+      if (
+        /^\s*\|.*\|\s*$/.test(line) &&
+        i + 1 < n &&
+        /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])
+      ) {
+        var head = splitRow(line);
+        var trows = [];
+        i += 2;
+        while (i < n && /^\s*\|.*\|\s*$/.test(lines[i])) {
+          trows.push(splitRow(lines[i]));
+          i++;
+        }
+        html.push(
+          "<table><thead><tr>" +
+            head
+              .map(function (c) {
+                return "<th>" + c + "</th>";
+              })
+              .join("") +
+            "</tr></thead><tbody>" +
+            trows
+              .map(function (r) {
+                return (
+                  "<tr>" +
+                  r
+                    .map(function (c) {
+                      return "<td>" + c + "</td>";
+                    })
+                    .join("") +
+                  "</tr>"
+                );
+              })
+              .join("") +
+            "</tbody></table>"
+        );
         continue;
       }
 
