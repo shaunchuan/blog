@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>开发日志 · 黎忠顺</title>
+  <meta name="description" content="黎忠顺的开发日志：项目进度、踩坑记录与技术笔记，按时间倒序。">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="开发日志 · 黎忠顺">
+  <meta property="og:description" content="项目进度、踩坑记录与技术笔记。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="黎忠顺的开发日志" href="./rss.xml">
+  <link rel="stylesheet" href="./css/site.css">
+  <script src="./data/posts.js" defer></script>
+  <script src="./js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="./">lin</a>
+      <nav class="site-nav" id="siteNav" aria-label="主导航">
+        <a class="nav-link" href="./">首页</a>
+        <a class="nav-link" href="./projects.html">项目</a>
+        <a class="nav-link" href="./blog.html">日志</a>
+        <a class="nav-link" href="./about.html">关于</a>
+      </nav>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="切换到深色主题">暗</button>
+        <button id="navToggle" class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav">菜单</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="container">
+        <p class="eyebrow reveal">logs</p>
+        <h1 class="reveal">开发日志</h1>
+        <p class="sub reveal">记录项目的进度、踩坑和技术笔记，按时间倒序。每篇都很短，适合碎片时间读。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="filter-bar reveal" id="tagFilter" role="group" aria-label="按标签筛选日志"></div>
+        <ul class="post-list" id="postList"></ul>
+        <div class="empty-state hidden" id="postEmpty">这个标签下还没有日志，换个标签看看？</div>
+
+        <noscript>
+          <p style="color: var(--ink-3); margin-top: 20px">日志列表需要启用 JavaScript 才能显示。日志源文件在 <code>posts/*.md</code>，构建后写入 <code>data/posts.js</code>。</p>
+        </noscript>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 黎忠顺 · 用 Java 与 Python 构建</p>
+      <div class="footer-links">
+        <a href="https://github.com/shaunchuan">GitHub</a>
+        <a href="./rss.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

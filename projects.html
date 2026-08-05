@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>项目 · 黎忠顺</title>
+  <meta name="description" content="黎忠顺正在推进的项目：状态、进度、技术栈与在线演示。">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="项目 · 黎忠顺">
+  <meta property="og:description" content="状态、进度、技术栈与在线演示。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="黎忠顺的开发日志" href="./rss.xml">
+  <link rel="stylesheet" href="./css/site.css">
+  <script src="./data/projects.js" defer></script>
+  <script src="./js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="./">lin</a>
+      <nav class="site-nav" id="siteNav" aria-label="主导航">
+        <a class="nav-link" href="./">首页</a>
+        <a class="nav-link" href="./projects.html">项目</a>
+        <a class="nav-link" href="./blog.html">日志</a>
+        <a class="nav-link" href="./about.html">关于</a>
+      </nav>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="切换到深色主题">暗</button>
+        <button id="navToggle" class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav">菜单</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="container">
+        <p class="eyebrow reveal">projects</p>
+        <h1 class="reveal">项目</h1>
+        <p class="sub reveal">每一个都真实存在、可运行、可反馈。点开演示就能上手体验。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="filter-bar reveal" role="group" aria-label="按状态筛选项目">
+          <button class="filter-chip active" type="button" data-filter="all">全部</button>
+          <button class="filter-chip" type="button" data-filter="developing">开发中</button>
+          <button class="filter-chip" type="button" data-filter="shipped">已上线</button>
+          <button class="filter-chip" type="button" data-filter="maintaining">维护中</button>
+          <button class="filter-chip" type="button" data-filter="planned">规划中</button>
+        </div>
+
+        <div class="project-grid" id="projectGrid"></div>
+
+        <div class="empty-state hidden" id="projectEmpty">
+          这个分类下还没有项目，去 <a href="https://github.com/shaunchuan">GitHub</a> 看看最近的动态？
+        </div>
+
+        <noscript>
+          <p style="color: var(--ink-3); margin-top: 20px">项目列表需要启用 JavaScript 才能显示。你可以直接在 <code>data/projects.js</code> 里查看数据。</p>
+        </noscript>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 黎忠顺 · 用 Java 与 Python 构建</p>
+      <div class="footer-links">
+        <a href="https://github.com/shaunchuan">GitHub</a>
+        <a href="./rss.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

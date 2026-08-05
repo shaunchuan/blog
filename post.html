@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>日志 · 黎忠顺</title>
+  <meta name="description" content="黎忠顺的开发日志正文。">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="article">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="黎忠顺的开发日志" href="./rss.xml">
+  <link rel="stylesheet" href="./css/site.css">
+  <script src="./data/posts.js" defer></script>
+  <script src="./js/markdown.js" defer></script>
+  <script src="./js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="./">lin</a>
+      <nav class="site-nav" id="siteNav" aria-label="主导航">
+        <a class="nav-link" href="./">首页</a>
+        <a class="nav-link" href="./projects.html">项目</a>
+        <a class="nav-link" href="./blog.html">日志</a>
+        <a class="nav-link" href="./about.html">关于</a>
+      </nav>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="切换到深色主题">暗</button>
+        <button id="navToggle" class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav">菜单</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="postWrap">
+      <article class="post-article">
+        <a class="back-link" href="./blog.html"><span aria-hidden="true">←</span> 返回日志</a>
+        <p class="eyebrow" id="postEyebrow">loading</p>
+        <h1 id="postTitle">加载中…</h1>
+        <p class="post-meta" id="postMeta">
+          <span>标签</span>
+          <span id="postTags"></span>
+        </p>
+        <div class="article-prose" id="postBody"></div>
+
+        <nav class="post-nav" id="postNav" aria-label="上一篇和下一篇">
+          <a class="post-nav-link" id="prevPost" href="#">
+            <span class="post-nav-label">← 上一篇</span>
+            <span class="post-nav-title"></span>
+          </a>
+          <a class="post-nav-link next" id="nextPost" href="#">
+            <span class="post-nav-label">下一篇 →</span>
+            <span class="post-nav-title"></span>
+          </a>
+        </nav>
+      </article>
+
+      <noscript>
+        <article class="post-article">
+          <p class="eyebrow">note</p>
+          <h1>这篇日志需要启用 JavaScript</h1>
+          <p class="sub" style="color: var(--ink-2)">日志源文件是 <code>posts/*.md</code>，构建后写入 <code>data/posts.js</code>，可以直接打开查看。</p>
+        </article>
+      </noscript>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 黎忠顺 · 用 Java 与 Python 构建</p>
+      <div class="footer-links">
+        <a href="https://github.com/shaunchuan">GitHub</a>
+        <a href="./rss.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
